@@ -3,25 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avnet Content Comparison Tool</title>
+        <title>Avnet Content Integrity Validator</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <div class="header">
+    <div class="header" style="position: relative;">
         <div class="header-content">
             <img src="{{ url_for('static', filename='Avnet_logo_no-tagline_rgb.svg') }}" alt="Avnet Logo" class="avnet-logo">
-            <h1>Avnet Content Comparison Tool</h1>
+            <h1>Avnet Content Integrity Validator</h1>
         </div>
+        {% if session.get('user') %}
+        <div class="logout-top-right">
+            <span class="me-2">Logged in as {{ session['user']['username'] }}</span>
+            {% if session['user']['role'] == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-dark btn-sm me-2">Admin Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn btn-dark btn-sm">Logout</a>
+        </div>
+        {% endif %}
     </div>
 
     <div class="container">
         <h1>Compare Web Page Content</h1>
         <p>Upload an Excel file containing Source URLs (Live) and Target URLs (Test) to compare their content similarity.</p>
-        
         {% if message %}
         <div class="message error">{{ message }}</div>
         {% endif %}
-
         <p style="margin-bottom: 20px;"><a href="/download/template" style="color:#000; text-decoration: underline; font-weight: 600;">📁 Download Template File</a></p>
         <form method="post" enctype="multipart/form-data" id="uploadForm">
             <h2>Upload Excel File</h2>
@@ -48,22 +55,21 @@
             <ul style="color: #666; line-height: 1.8;">
                 <li>✓ Upload an Excel file with URL pairs</li>
                 <li>✓ Compare content between live and test URLs</li>
-                <li>✓ Get similarity percentage for each pair</li>
-                <li>✓ Results: PASS (≥95%) | WARNING (≥80%) | FAIL (&lt;80%)</li>
                 <li>✓ Download results as Excel or CSV</li>
                 <li>✓ <a href="/schedule" style="color: #41c363; text-decoration: none; font-weight: 600;">📅 Schedule comparisons</a> to run at specific times</li>
             </ul>
         </div>
     </div>
 
-    <footer>
-        <p>&copy; 2026 Avnet Inc. Content Comparison Tool v1.0</p>
-    </footer>
+    <!-- Footer removed as requested -->
 
     <script>
         document.getElementById('uploadForm').addEventListener('submit', function() {
             document.getElementById('loadingOverlay').style.display = 'flex';
         });
     </script>
-</body>
-</html>
+<body>
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <!-- Removed user info and logout button from bottom -->
+    </div>

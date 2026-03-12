@@ -3,15 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avnet Content Comparison Tool - Results</title>
+    <title>Avnet Content Integrity Validator - Results</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <div class="header">
+    <div class="header" style="position: relative;">
         <div class="header-content">
             <img src="{{ url_for('static', filename='Avnet_logo_no-tagline_rgb.svg') }}" alt="Avnet Logo" class="avnet-logo">
-            <h1>Avnet Content Comparison Tool</h1>
+            <h1>Avnet Content Integrity Validator</h1>
         </div>
+        {% if session.get('user') %}
+        <div class="logout-top-right">
+            <span class="me-2">Logged in as {{ session['user']['username'] }}</span>
+            {% if session['user']['role'] == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-dark btn-sm me-2">Admin Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn btn-dark btn-sm">Logout</a>
+        </div>
+        {% endif %}
     </div>
 
     <div class="container">
@@ -24,10 +33,7 @@
                     <div class="count">{{ summary.pass }}</div>
                     <div class="label">✓ PASS</div>
                 </div>
-                <div class="summary-item">
-                    <div class="count count-warning">{{ summary.warning }}</div>
-                    <div class="label">⚠ WARNING</div>
-                </div>
+                <!-- WARNING status removed -->
                 <div class="summary-item">
                     <div class="count count-error">{{ summary.fail }}</div>
                     <div class="label">✗ FAIL</div>
@@ -70,7 +76,7 @@
                 </tr>
             </thead>
             <tbody>
-                {% for r in results %}
+            {% for r in results %}
                 <tr>
                     <td><a href="{{ r.SourceURL }}" target="_blank" title="{{ r.SourceURL }}">View</a></td>
                     <td><a href="{{ r.TargetURL }}" target="_blank" title="{{ r.TargetURL }}">View</a></td>
@@ -80,8 +86,6 @@
                     <td>
                         {% if r.Result == 'PASS' %}
                             <span class="status-pass">{{ r.Result }}</span>
-                        {% elif r.Result == 'WARNING' %}
-                            <span class="status-warning">{{ r.Result }}</span>
                         {% elif r.Result == 'FAIL' %}
                             <span class="status-fail">{{ r.Result }}</span>
                         {% elif r.Result == 'ERROR' %}
@@ -94,7 +98,7 @@
                         <a href="/details/{{ r.detail_id }}" style="color: #41c363; text-decoration: none; font-weight: 600;">📋 View Details</a>
                     </td>
                 </tr>
-                {% endfor %}
+            {% endfor %}
             </tbody>
         </table>
 
@@ -103,8 +107,6 @@
         </div>
     </div>
 
-    <footer>
-        <p>&copy; 2026 Avnet Inc. Content Comparison Tool v1.0</p>
-    </footer>
+    <!-- Footer removed as requested -->
 </body>
 </html>

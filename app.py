@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, send_file, send_from_directory
+from flask import Flask, request, render_template, send_file, send_from_directory, redirect, url_for, flash, session
 from flask_mail import Mail, Message
 from apscheduler.schedulers.background import BackgroundScheduler
 from urllib.parse import quote, unquote
@@ -16,6 +16,58 @@ import io
 from time import time
 import json
 import hashlib
+import secrets
+
+# User management
+USERS_FILE = 'users.json'
+users = []
+
+def load_users():
+    global users
+    try:
+        if os.path.exists(USERS_FILE):
+            with open(USERS_FILE, 'r') as f:
+                users = json.load(f)
+                print(f"Loaded {len(users)} users from {USERS_FILE}")
+    except Exception as e:
+        print(f"Error loading users: {e}")
+        users = []
+
+def save_users():
+    try:
+        with open(USERS_FILE, 'w') as f:
+            json.dump(users, f, indent=2, default=str)
+    except Exception as e:
+        print(f"Error saving users: {e}")
+
+def hash_password(password):
+    salt = secrets.token_hex(8)
+    hashed = hashlib.sha256((salt + password).encode()).hexdigest()
+    return f"{salt}${hashed}"
+
+def verify_password(stored, provided):
+    try:
+        salt, hashed = stored.split('$')
+        return hashlib.sha256((salt + provided).encode()).hexdigest() == hashed
+    except Exception:
+        return False
+
+def add_user(username, password, role):
+    if any(u['username'] == username for u in users):
+        return False, 'Username already exists.'
+    if role not in ['demo', 'qa', 'business', 'admin']:
+        return False, 'Invalid role.'
+    user = {
+        'username': username,
+        'password': hash_password(password),
+        'role': role
+    }
+    users.append(user)
+    save_users()
+    return True, 'User created.'
+
+# Load users on startup
+load_users()
 from time import time
 from datetime import datetime
 
@@ -82,7 +134,57 @@ scheduler.start()
 # Store detailed comparison results
 comparison_details = {}
 
+
+
+from datetime import timedelta
 app = Flask(__name__)
+app.secret_key = secrets.token_hex(32)
+# Set session to last 8 hours
+app.permanent_session_lifetime = timedelta(hours=8)
+
+
+# Login required decorator
+from functools import wraps
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not session.get('user'):
+            return redirect(url_for('login', next=request.path))
+        return f(*args, **kwargs)
+    return decorated_function
+
+# Admin required decorator
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        user = session.get('user')
+        if not user or user.get('role') != 'admin':
+            flash('Admin access required.', 'error')
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+# Login route
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    error = ''
+    load_users()  # Always reload users from file for latest credentials
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+        user = next((u for u in users if u['username'] == username), None)
+        if user and verify_password(user['password'], password):
+            session['user'] = {'username': user['username'], 'role': user['role']}
+            return redirect(request.args.get('next') or url_for('index'))
+        else:
+            error = 'Invalid username or password.'
+    return render_template('login.html', error=error)
+
+# Logout route
+@app.route('/logout')
+def logout():
+    session.pop('user', None)
+    return redirect(url_for('login'))
 
 # Email configuration - Update with your Gmail app password
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
@@ -123,6 +225,7 @@ def send_email_with_results(recipient_email, results_df):
         return False
 
 @app.route('/', methods=['GET', 'POST'])
+@login_required
 def index():
     message = ""
     if request.method == 'POST':
@@ -182,27 +285,49 @@ def index():
                 save_admin_data()
                 print(f"Admin data logged: {len(admin_data)} total entries")
                 
-                return render_template('results.html', results=results, summary=summary, process_time=process_time, email_sent=email_success)
+                # Store results in session for persistent results page
+                session['results'] = results
+                session['summary'] = summary
+                session['process_time'] = process_time
+                session['email_sent'] = email_success
+                return redirect(url_for('results'))
             except Exception as e:
                 print(f"Error processing file: {e}")
                 message = f"Error processing file: {str(e)}"
     return render_template('upload.html', message=message)
 
+# Persistent results page
+@app.route('/results')
+@login_required
+def results():
+    results = session.get('results')
+    summary = session.get('summary')
+    process_time = session.get('process_time')
+    email_sent = session.get('email_sent')
+    if not results or not summary or process_time is None:
+        # If no results, redirect to upload
+        return redirect(url_for('index'))
+    return render_template('results.html', results=results, summary=summary, process_time=process_time, email_sent=email_sent)
 @app.route('/download/<filename>')
+@login_required
 def download_file(filename):
     return send_file(os.path.join(app.config['UPLOAD_FOLDER'], filename), as_attachment=True)
 
 @app.route('/download/template')
+@login_required
 def download_template():
     # serve the example Excel template from project root
     template_path = os.path.join(os.path.dirname(__file__), 'Template_file.xlsx')
     return send_file(template_path, as_attachment=True)
 
 @app.route('/admin')
+@login_required
+@admin_required
 def admin_dashboard():
-    # Reload admin data on each request to ensure freshness
+    # Reload admin data and users on each request to ensure freshness
     global admin_data
     load_admin_data()
+    load_users()
     
     # Calculate statistics
     total_comparisons = len(admin_data)
@@ -219,9 +344,29 @@ def admin_dashboard():
                          total_links=total_links,
                          total_time=total_time,
                          unique_ips=unique_ips,
-                         unique_users=unique_users)
+                         unique_users=unique_users,
+                         users=users)
+
+# Route to add a user (admin only)
+@app.route('/admin/add_user', methods=['POST'])
+@login_required
+@admin_required
+def admin_add_user():
+    username = request.form.get('username', '').strip()
+    password = request.form.get('password', '').strip()
+    role = request.form.get('role', '').strip()
+    if not username or not password or not role:
+        flash('All fields are required.', 'error')
+        return redirect(url_for('admin_dashboard'))
+    success, msg = add_user(username, password, role)
+    if success:
+        flash(f'User {username} created as {role}.', 'success')
+    else:
+        flash(msg, 'error')
+    return redirect(url_for('admin_dashboard'))
 
 @app.route('/schedule', methods=['GET', 'POST'])
+@login_required
 def schedule_comparison():
     message = ""
     current_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -290,6 +435,7 @@ def cancel_scheduled_job(job_id):
     return {'status': 'error', 'message': 'Job not found'}
 
 @app.route('/details/<detail_id>')
+@login_required
 def view_comparison_details(detail_id):
     if detail_id not in comparison_details:
         return render_template('error.html', message='Comparison details not found'), 404
@@ -333,10 +479,8 @@ def process_single_row(row):
     
     if source_content and target_content:
         similarity = calculate_similarity(source_content, target_content)
-        if similarity >= 0.95:
+        if similarity >= 0.98:
             result = 'PASS'
-        elif similarity >= 0.80:
-            result = 'WARNING'
         else:
             result = 'FAIL'
         error = ''
@@ -404,6 +548,14 @@ def extract_text(html):
     lines = (line.strip() for line in text.splitlines())
     chunks = (phrase.strip() for line in lines for phrase in line.split("  "))
     text = ' '.join(chunk for chunk in chunks if chunk)
+    # Remove unwanted phrases
+    ignore_phrases = [
+        'log in to use authoring capabilities',
+        'open site menu',
+        'sites'
+    ]
+    for phrase in ignore_phrases:
+        text = text.replace(phrase, '')
     return text.lower()
 
 def extract_components(html):
@@ -438,7 +590,6 @@ def execute_scheduled_comparison(job_id, file_path, email):
             process_time = 0
             summary = {
                 'pass': sum(1 for r in results if r['Result'] == 'PASS'),
-                'warning': sum(1 for r in results if r['Result'] == 'WARNING'),
                 'fail': sum(1 for r in results if r['Result'] == 'FAIL'),
                 'error': sum(1 for r in results if r['Result'] == 'ERROR')
             }

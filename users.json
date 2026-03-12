@@ -1,0 +1,22 @@
+[
+  {
+    "username": "test1",
+    "password": "9193ca467752169a$ebdad4b2b3583da6a89b38c1ecc86b08c58afeafe8de4f5f756335f8674fcdfb",
+    "role": "demo"
+  },
+  {
+    "username": "admin",
+    "password": "30844a6f7ef798a2$0d6ccf7e40ba53bbe24bb154fa6dba1ee0f972481e41ce94c94f0bb7d67bb1bd",
+    "role": "admin"
+  },
+  {
+    "username": "QA",
+    "password": "afcb8f17a614068e$880d0b46063de394e7c7e44b12110ed98d021c748661f459fe11005b5cb317ef",
+    "role": "qa"
+  },
+  {
+    "username": "Biz",
+    "password": "610676cf80eef944$afb46d72b4f84939dd9e2e586c5c246532f4974df50f64e808ad3026a7784916",
+    "role": "business"
+  }
+]

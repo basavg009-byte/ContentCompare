@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avnet Content Comparison Tool - Admin Dashboard</title>
+    <title>Avnet Content Integrity Validator - Admin Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
         .admin-stats {
@@ -68,11 +68,20 @@
     </style>
 </head>
 <body>
-    <div class="header">
+    <div class="header" style="position: relative;">
         <div class="header-content">
             <img src="{{ url_for('static', filename='Avnet_logo_no-tagline_rgb.svg') }}" alt="Avnet Logo" class="avnet-logo">
-            <h1>Avnet Content Comparison Tool - Admin Dashboard</h1>
+            <h1>Avnet Content Integrity Validator - Admin Dashboard</h1>
         </div>
+        {% if session.get('user') %}
+        <div class="logout-top-right">
+            <span class="me-2">Logged in as {{ session['user']['username'] }}</span>
+            {% if session['user']['role'] == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-dark btn-sm me-2">Admin Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn btn-dark btn-sm">Logout</a>
+        </div>
+        {% endif %}
     </div>
 
     <div class="container">
@@ -103,6 +112,50 @@
                 <div class="stat-number">{{ unique_users }}</div>
                 <div class="stat-label">Unique Users</div>
             </div>
+        </div>
+
+        <h2>User Management</h2>
+        <div style="background: white; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 20px; margin-bottom: 30px;">
+            <h3>Current Users</h3>
+            <table style="width:100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #41c363; color: white;">
+                        <th style="padding: 8px;">Username</th>
+                        <th style="padding: 8px;">Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td style="padding: 8px;">{{ user.username }}</td>
+                        <td style="padding: 8px; text-transform: capitalize;">{{ user.role }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <h3 style="margin-top: 30px;">Add New User</h3>
+            <form method="post" action="{{ url_for('admin_add_user') }}" style="margin-top: 10px;">
+                <label>Username: <input type="text" name="username" required></label>
+                <label>Password: <input type="password" name="password" required></label>
+                <label>Role:
+                    <select name="role" required>
+                        <option value="demo">Demo User</option>
+                        <option value="qa">QA User</option>
+                        <option value="business">Business User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </label>
+                <button type="submit" style="background: #41c363; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; margin-left: 10px;">Add User</button>
+            </form>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <ul style="margin-top: 10px;">
+                {% for category, message in messages %}
+                  <li style="color: {% if category == 'error' %}#dc3545{% else %}#41c363{% endif %}; font-weight: 600;">{{ message }}</li>
+                {% endfor %}
+                </ul>
+              {% endif %}
+            {% endwith %}
         </div>
 
         <h2>Activity Log</h2>
@@ -147,6 +200,4 @@
 
     <footer>
         <p>&copy; 2026 Avnet Inc. Content Comparison Tool v1.0 - Admin Dashboard</p>
-    </footer>
-</body>
-</html>
+    <!-- Footer removed as requested -->

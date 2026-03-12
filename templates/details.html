@@ -91,16 +91,25 @@
     </style>
 </head>
 <body>
-    <div class="header">
+    <div class="header" style="position: relative;">
         <div class="header-content">
             <img src="{{ url_for('static', filename='Avnet_logo_no-tagline_rgb.svg') }}" alt="Avnet Logo" class="avnet-logo">
-            <h1>Avnet Content Comparison Tool - Details</h1>
+            <h1>Avnet Content Integrity Validator</h1>
         </div>
+        {% if session.get('user') %}
+        <div class="logout-top-right">
+            <span class="me-2">Logged in as {{ session['user']['username'] }}</span>
+            {% if session['user']['role'] == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-dark btn-sm me-2">Admin Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn btn-dark btn-sm">Logout</a>
+        </div>
+        {% endif %}
     </div>
 
     <div class="details-container">
         <div class="back-link">
-            <a href="javascript:void(0)" onclick="goBack()" style="color: #41c363; text-decoration: none; font-weight: 600;">← Back to Results</a>
+            <a href="{{ url_for('results') }}" style="color: #41c363; text-decoration: none; font-weight: 600;">← Back to Results</a>
         </div>
 
         <h1>Content Comparison Details</h1>
@@ -120,26 +129,13 @@
             <p><a href="{{ details.target_url }}" target="_blank" style="color: #41c363; text-decoration: none; word-break: break-all;">{{ details.target_url }}</a></p>
         </div>
 
-        <h2 style="margin-top: 40px; margin-bottom: 20px;">Content Comparison</h2>
-        <div class="content-comparison">
-            <div class="content-box">
-                <h3>Source Content</h3>
-                <div class="content-text">{{ details.source_content }}</div>
-            </div>
-            <div class="content-box">
-                <h3>Target Content</h3>
-                <div class="content-text">{{ details.target_content }}</div>
-            </div>
-        </div>
-
         <h2 style="margin-top: 40px; margin-bottom: 20px;">Differences Found</h2>
-        
         {% if details.missing_in_target or details.extra_in_target %}
             {% if details.missing_in_target %}
             <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 20px;">
                 <h3 style="color: #dc3545; border-bottom: 2px solid #dc3545; padding-bottom: 10px;">🔴 Missing in Target (NOT in Target URL)</h3>
                 <ul style="list-style: none; padding: 0;">
-                    {% for item in details.missing_in_target %}
+                    {% for item in details.missing_in_target|default([], true) %}
                     <li style="padding: 10px; border-bottom: 1px solid #eee; background: #fff5f5;">
                         <strong>{{ item }}</strong>
                     </li>
@@ -152,7 +148,7 @@
             <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 20px;">
                 <h3 style="color: #ffc107; border-bottom: 2px solid #ffc107; padding-bottom: 10px;">🟡 Extra in Target (In Target but NOT in Source)</h3>
                 <ul style="list-style: none; padding: 0;">
-                    {% for item in details.extra_in_target %}
+                    {% for item in details.extra_in_target|default([], true) %}
                     <li style="padding: 10px; border-bottom: 1px solid #eee; background: #fffbf0;">
                         <strong>{{ item }}</strong>
                     </li>
@@ -165,23 +161,20 @@
                 <p style="margin: 0; color: #155724;"><strong>✓ No differences found</strong> - Content is identical</p>
             </div>
         {% endif %}
+
+        <h2 style="margin-top: 40px; margin-bottom: 20px;">Content Comparison</h2>
+        <div class="content-comparison">
+            <div class="content-box">
+                <h3>Source Content</h3>
+                <div class="content-text">{{ details.source_content }}</div>
+            </div>
+            <div class="content-box">
+                <h3>Target Content</h3>
+                <div class="content-text">{{ details.target_content }}</div>
+            </div>
+        </div>
     </div>
 
-    <script>
-        function goBack() {
-            // Try to use browser back
-            if (window.history.length > 1) {
-                window.history.back();
-            } else {
-                // Fallback to home page
-                window.location.href = '/';
-            }
-        }
-    </script>
+    <!-- No JS needed for back link -->
     </div>
-
-    <footer>
-        <p>&copy; 2026 Avnet Inc. Content Comparison Tool v1.0</p>
-    </footer>
-</body>
-</html>
+    <!-- Footer removed as requested -->

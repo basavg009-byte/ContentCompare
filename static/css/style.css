@@ -1,3 +1,13 @@
+/* Logout button top right */
+.logout-top-right {
+    position: absolute;
+    top: 18px;
+    right: 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 10;
+}
 :root {
     --avnet-primary: #003366;
     --avnet-secondary: #FF6B35;
@@ -86,6 +96,7 @@ form {
 
 input[type="file"],
 input[type="text"],
+input[type="password"],
 textarea {
     width: 100%;
     padding: 12px;
@@ -267,7 +278,7 @@ a {
 }
 
 a:hover {
-    color: var(--avnet-secondary);
+    color: #000 !important;
     text-decoration: underline;
 }
 

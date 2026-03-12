@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Avnet Content Comparison Tool - Schedule</title>
+    <title>Avnet Content Integrity Validator - Schedule</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <style>
         .schedule-container {
@@ -187,7 +187,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for job in scheduled_jobs %}
+                {% for job in scheduled_jobs %}
                     <tr>
                         <td>{{ job.filename }}</td>
                         <td>{{ job.scheduled_at }}</td>
@@ -205,34 +205,27 @@
                             {% endif %}
                         </td>
                     </tr>
-                    {% else %}
+                {% else %}
                     <tr>
                         <td colspan="5" style="text-align: center; color: #666;">No scheduled comparisons</td>
                     </tr>
-                    {% endfor %}
+                {% endfor %}
                 </tbody>
-            </table>
-        </div>
-    </div>
-
-    <footer>
-        <p>&copy; 2026 Avnet Inc. Content Comparison Tool v1.0</p>
-    </footer>
-
+    <!-- Footer removed as requested -->
     <script>
-        function cancelJob(jobId) {
-            if (confirm('Are you sure you want to cancel this scheduled job?')) {
-                fetch(`/schedule/cancel/${jobId}`, { method: 'POST' })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.status === 'success') {
-                            location.reload();
-                        } else {
-                            alert('Error: ' + data.message);
-                        }
-                    });
-            }
+    function cancelJob(jobId) {
+        if (confirm('Are you sure you want to cancel this scheduled job?')) {
+            fetch(`/schedule/cancel/${jobId}`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                });
         }
+    }
     </script>
 </body>
 </html>
