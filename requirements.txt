@@ -1,0 +1,9 @@
+Flask
+Flask-Mail
+APScheduler
+requests
+requests-cache
+beautifulsoup4
+pandas
+openpyxl
+gunicorn

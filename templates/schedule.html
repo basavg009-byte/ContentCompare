@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avnet Content Comparison Tool - Schedule</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .schedule-container {
+            max-width: 900px;
+        }
+        .schedule-form {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .back-link {
+            margin-bottom: 20px;
+        }
+        .back-link a {
+            color: #41c363;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+        .scheduled-jobs {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .scheduled-jobs table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .scheduled-jobs th {
+            background: #41c363;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .scheduled-jobs td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .scheduled-jobs tr:hover {
+            background: #f8f9fa;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .cancel-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .cancel-btn:hover {
+            background: #c82333;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <img src="{{ url_for('static', filename='Avnet_logo_no-tagline_rgb.svg') }}" alt="Avnet Logo" class="avnet-logo">
+            <h1>Avnet Content Comparison Tool - Schedule</h1>
+        </div>
+    </div>
+
+    <div class="container schedule-container">
+        <div class="back-link">
+            <a href="/">← Back to Tool</a>
+        </div>
+
+        <h1>Schedule Comparison</h1>
+        
+        <div style="background: #e8f5e9; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #41c363;">
+            <p><strong>⏰ Timezone:</strong> Server local time ({{ current_time }})</p>
+            <p style="font-size: 13px; color: #555; margin-top: 5px;">Jobs execute at the scheduled time in the server's timezone.</p>
+        </div>
+
+        {% if message %}
+        <div class="message {% if 'Error' not in message %}success{% else %}error{% endif %}">{{ message }}</div>
+        {% endif %}
+
+        <div class="schedule-form">
+            <h2>Schedule New Comparison</h2>
+            <form method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="file"><strong>Upload Excel File</strong></label>
+                    <input type="file" name="file" id="file" accept=".xlsx,.xls" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email"><strong>Email (Optional)</strong> - Results will be sent here</label>
+                    <input type="email" name="email" id="email" placeholder="your-email@company.com">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="schedule_date"><strong>Schedule Date</strong></label>
+                        <input type="date" name="schedule_date" id="schedule_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="schedule_time"><strong>Schedule Time</strong></label>
+                        <input type="time" name="schedule_time" id="schedule_time" required>
+                    </div>
+                </div>
+
+                <input type="submit" value="Schedule Comparison">
+            </form>
+        </div>
+
+        <h2>Scheduled Comparisons</h2>
+        <div class="scheduled-jobs">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Filename</th>
+                        <th>Scheduled For</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in scheduled_jobs %}
+                    <tr>
+                        <td>{{ job.filename }}</td>
+                        <td>{{ job.scheduled_at }}</td>
+                        <td>{{ job.email or '-' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ job.status.lower() }}">
+                                {{ job.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if job.status == 'PENDING' %}
+                            <button class="cancel-btn" onclick="cancelJob('{{ job.id }}')">Cancel</button>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #666;">No scheduled comparisons</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Avnet Inc. Content Comparison Tool v1.0</p>
+    </footer>
+
+    <script>
+        function cancelJob(jobId) {
+            if (confirm('Are you sure you want to cancel this scheduled job?')) {
+                fetch(`/schedule/cancel/${jobId}`, { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            location.reload();
+                        } else {
+                            alert('Error: ' + data.message);
+                        }
+                    });
+            }
+        }
+    </script>
+</body>
+</html>

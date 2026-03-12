@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avnet Content Comparison Tool - Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <img src="{{ url_for('static', filename='Avnet_logo_no-tagline_rgb.svg') }}" alt="Avnet Logo" class="avnet-logo">
+            <h1>Avnet Content Comparison Tool</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>Comparison Results</h1>
+
+        <div class="summary">
+            <h2>Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="count">{{ summary.pass }}</div>
+                    <div class="label">✓ PASS</div>
+                </div>
+                <div class="summary-item">
+                    <div class="count count-warning">{{ summary.warning }}</div>
+                    <div class="label">⚠ WARNING</div>
+                </div>
+                <div class="summary-item">
+                    <div class="count count-error">{{ summary.fail }}</div>
+                    <div class="label">✗ FAIL</div>
+                </div>
+                <div class="summary-item">
+                    <div class="count count-error">{{ summary.error }}</div>
+                    <div class="label">⚡ ERROR</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px; padding: 20px; background: #e8f5e9; border-left: 4px solid #41c363; border-radius: 5px;">
+            <p><strong>Processing Time:</strong> {{ "%.2f"|format(process_time) }} seconds</p>
+            {% if email_sent %}
+            <p style="color: #2e7d32;"><strong>✓ Results sent to your email!</strong></p>
+            {% endif %}
+        </div>
+
+        <div class="download-section">
+            <h3>Download Results</h3>
+            <div class="download-buttons">
+                <a href="/download/results.xlsx" class="btn">📊 Download as Excel</a>
+                <a href="/download/results.csv" class="btn">📄 Download as CSV</a>
+            </div>
+        </div>
+
+        <h2>Detailed Results</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Source URL</th>
+                    <th>Target URL</th>
+                    <th>Source Status</th>
+                    <th>Target Status</th>
+                    <th>Similarity %</th>
+                    <th>Result</th>
+                    <th>Error Details</th>
+                    <th>Timestamp</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr>
+                    <td><a href="{{ r.SourceURL }}" target="_blank" title="{{ r.SourceURL }}">View</a></td>
+                    <td><a href="{{ r.TargetURL }}" target="_blank" title="{{ r.TargetURL }}">View</a></td>
+                    <td>{{ r.SourceStatus }}</td>
+                    <td>{{ r.TargetStatus }}</td>
+                    <td style="font-weight: 600;">{{ r.SimilarityPercent }}%</td>
+                    <td>
+                        {% if r.Result == 'PASS' %}
+                            <span class="status-pass">{{ r.Result }}</span>
+                        {% elif r.Result == 'WARNING' %}
+                            <span class="status-warning">{{ r.Result }}</span>
+                        {% elif r.Result == 'FAIL' %}
+                            <span class="status-fail">{{ r.Result }}</span>
+                        {% elif r.Result == 'ERROR' %}
+                            <span class="status-error">{{ r.Result }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 12px; color: #666;">{{ r.ErrorDetails or '-' }}</td>
+                    <td style="font-size: 12px;">{{ r.Timestamp }}</td>
+                    <td>
+                        <a href="/details/{{ r.detail_id }}" style="color: #41c363; text-decoration: none; font-weight: 600;">📋 View Details</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="margin-top: 40px; text-align: center;">
+            <a href="/" class="btn">⬅ Upload Another File</a>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Avnet Inc. Content Comparison Tool v1.0</p>
+    </footer>
+</body>
+</html>

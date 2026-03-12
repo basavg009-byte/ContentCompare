@@ -1,0 +1,226 @@
+[
+  {
+    "timestamp": "2026-03-11T17:39:44.023677",
+    "ip_address": "127.0.0.1",
+    "email": "test@example.com",
+    "filename": "sample_urls.xlsx",
+    "links_count": 9,
+    "process_time": 2.01,
+    "summary": {
+      "pass": 5,
+      "warning": 2,
+      "fail": 1,
+      "error": 1
+    }
+  },
+  {
+    "timestamp": "2026-03-11T18:18:52.695873",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 1.8787200450897217,
+    "summary": {
+      "pass": 0,
+      "warning": 0,
+      "fail": 5,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T18:19:35.452456",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 1.3953883647918701,
+    "summary": {
+      "pass": 0,
+      "warning": 0,
+      "fail": 5,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T18:30:19.213477",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 15.639519929885864,
+    "summary": {
+      "pass": 0,
+      "warning": 0,
+      "fail": 5,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T18:41:53.901509",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 1.7793197631835938,
+    "summary": {
+      "pass": 0,
+      "warning": 0,
+      "fail": 5,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T18:51:33.127267",
+    "ip_address": "172.16.14.115",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 1.9537379741668701,
+    "summary": {
+      "pass": 0,
+      "warning": 0,
+      "fail": 5,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T18:58:19.101916",
+    "ip_address": "172.16.14.115",
+    "email": "N/A",
+    "filename": "sample_urls.xlsx",
+    "links_count": 98,
+    "process_time": 110.895667552948,
+    "summary": {
+      "pass": 0,
+      "warning": 0,
+      "fail": 8,
+      "error": 90
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:12:34.596641",
+    "ip_address": "172.16.14.115",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 2.2524991035461426,
+    "summary": {
+      "pass": 0,
+      "warning": 0,
+      "fail": 5,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:21:05.421412",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 1.7165777683258057,
+    "summary": {
+      "pass": 1,
+      "warning": 1,
+      "fail": 3,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:26:04.470534",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 10.690436601638794,
+    "summary": {
+      "pass": 1,
+      "warning": 1,
+      "fail": 3,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:28:29.355929",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 1.322314977645874,
+    "summary": {
+      "pass": 1,
+      "warning": 1,
+      "fail": 3,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:32:59.168036",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 12.718202590942383,
+    "summary": {
+      "pass": 1,
+      "warning": 1,
+      "fail": 3,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:33:17.690853",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 2.214829921722412,
+    "summary": {
+      "pass": 1,
+      "warning": 1,
+      "fail": 3,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:34:45.609470",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 2.8494577407836914,
+    "summary": {
+      "pass": 1,
+      "warning": 1,
+      "fail": 3,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:36:20.480624",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 2.48195743560791,
+    "summary": {
+      "pass": 1,
+      "warning": 1,
+      "fail": 3,
+      "error": 0
+    }
+  },
+  {
+    "timestamp": "2026-03-11T19:38:27.738547",
+    "ip_address": "127.0.0.1",
+    "email": "N/A",
+    "filename": "Template_file.xlsx",
+    "links_count": 5,
+    "process_time": 2.6783316135406494,
+    "summary": {
+      "pass": 1,
+      "warning": 1,
+      "fail": 3,
+      "error": 0
+    }
+  }
+]
