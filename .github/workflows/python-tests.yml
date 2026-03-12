@@ -48,13 +48,41 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
+
     steps:
     - uses: actions/checkout@v3
-    
-    - name: Deploy notification
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
       run: |
-        echo "Deployment would go here"
-        echo "Application: Avnet Content Comparison Tool"
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Create deployment package
+      run: |
+        zip -r deploy.zip . \
+          --exclude "*.git*" \
+          --exclude "__pycache__/*" \
+          --exclude "*.pyc" \
+          --exclude "tests/*" \
+          --exclude "*.md" \
+          --exclude ".github/*" \
+          --exclude "uploads/*" \
+          --exclude "*.sqlite"
+
+    - name: Deploy to Azure Web App
+      uses: azure/webapps-deploy@v3
+      with:
+        app-name: content-check-bhbaebg6bahkgcas
+        publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        package: deploy.zip
+
+    - name: Deploy summary
+      run: |
+        echo "Deployed to: https://content-check-bhbaebg6bahkgcas.westcentralus-01.azurewebsites.net"
         echo "Branch: ${{ github.ref }}"
         echo "Commit: ${{ github.sha }}"
