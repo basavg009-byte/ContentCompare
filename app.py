@@ -325,7 +325,6 @@ def download_template():
 @admin_required
 def admin_dashboard():
     # Reload admin data and users on each request to ensure freshness
-    global admin_data
     load_admin_data()
     load_users()
     
